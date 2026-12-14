@@ -81,7 +81,7 @@ export function Hero() {
 
         {/* Centered Subcopy */}
         <p data-hero-fade className="text-ivory/85 mx-auto mt-5 max-w-[640px] text-[15.5px] leading-relaxed md:text-[17.5px]">
-          {site.name} is a low-density plotted layout by {site.developer}—featuring individual parcels from{" "}
+          {site.name} is a limited plot layout by {site.developer}—featuring individual parcels from{" "}
           <strong className="font-medium text-white">{site.project.sizeRange}</strong> along a single Panchayat Road,
           with adjoining plots combinable up to <strong className="font-medium text-white">30 cents</strong>.
         </p>
