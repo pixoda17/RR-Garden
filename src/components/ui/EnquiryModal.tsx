@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { EnquiryForm, WhatsAppIcon } from "@/components/ui/EnquiryForm";
+import { EnquiryForm } from "@/components/ui/EnquiryForm";
 import type { PlotSize } from "@/lib/enquiry";
-import { site, siteVisitMessage, whatsappLink } from "@/lib/site";
+import { site } from "@/lib/site";
 
 export type EnquiryModalDetail = {
   size?: PlotSize;
@@ -111,22 +111,8 @@ export function EnquiryModal() {
                 idPrefix="modal-enq"
                 initialSize={detail.size}
                 initialNote={detail.note}
+                compact
               />
-
-              <div className="border-ink/10 mt-5 flex flex-wrap items-center justify-between gap-3 border-t pt-4 text-[13px]">
-                <a href={site.phoneHref} className="text-ink hover:text-forest font-medium transition-colors">
-                  Call: {site.phone}
-                </a>
-                <a
-                  href={whatsappLink(detail.note || siteVisitMessage)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-forest hover:text-gold inline-flex items-center gap-1.5 font-medium transition-colors"
-                >
-                  <WhatsAppIcon size={16} />
-                  Message on WhatsApp ↗
-                </a>
-              </div>
             </div>
           </motion.div>
         </div>

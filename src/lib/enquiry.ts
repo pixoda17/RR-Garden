@@ -28,17 +28,15 @@ export function validateEnquiry(e: Partial<Enquiry>): EnquiryErrors {
   const errors: EnquiryErrors = {};
   const name = (e.name ?? "").trim();
   const mobile = (e.mobile ?? "").trim();
-  const digits = mobile.replace(/\D/g, "");
   const message = (e.message ?? "").trim();
 
   if (name.length < 2) errors.name = "Please enter your full name.";
   else if (name.length > 80) errors.name = "That name looks too long.";
 
-  // Indian mobile: 10 digits starting 6–9, optionally prefixed with +91 / 91 / 0
-  const local = digits.replace(/^(91|0)(?=\d{10}$)/, "");
+  // Strict 10-digit Indian mobile number (digits only, starting 6–9)
   if (!mobile) errors.mobile = "Please enter your mobile number.";
-  else if (!/^[+\d\s\-()]+$/.test(mobile) || !/^[6-9]\d{9}$/.test(local))
-    errors.mobile = "Please enter a valid 10-digit mobile number.";
+  else if (!/^\d+$/.test(mobile)) errors.mobile = "Please enter numbers only.";
+  else if (!/^[6-9]\d{9}$/.test(mobile)) errors.mobile = "Please enter a valid 10-digit mobile number.";
 
   if (!e.plotSize) errors.plotSize = "Please choose a preferred plot size.";
   else if (!plotSizes.includes(e.plotSize as PlotSize)) errors.plotSize = "Please choose an option from the list.";

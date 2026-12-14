@@ -58,14 +58,20 @@ const inputCls = (err?: string) =>
  * success / failure states, and a call / WhatsApp fallback. Listens for the
  * `rr:plot-size` event so other sections can pre-select a size.
  */
+const shortLabel: Partial<Record<PlotSize, string>> = {
+  "Not Sure – Need Guidance": "Need Guidance",
+};
+
 export function EnquiryForm({
   idPrefix = "enq",
   initialSize,
   initialNote,
+  compact = false,
 }: {
   idPrefix?: string;
   initialSize?: PlotSize;
   initialNote?: string;
+  compact?: boolean;
 }) {
   const [data, setData] = useState<Enquiry>(() => ({
     ...initial,
@@ -203,7 +209,7 @@ export function EnquiryForm({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, y: -10 }}
-            className="grid gap-7 sm:grid-cols-2"
+            className={`grid ${compact ? "gap-4" : "gap-7 sm:grid-cols-2"}`}
             aria-label="Enquiry form"
           >
             {/* Honeypot */}
@@ -233,24 +239,28 @@ export function EnquiryForm({
               <input
                 {...a11y("mobile")}
                 type="tel"
-                inputMode="tel"
-                autoComplete="tel"
+                inputMode="numeric"
+                pattern="[0-9]{10}"
+                maxLength={10}
+                autoComplete="tel-national"
                 value={data.mobile}
-                onChange={(e) => set("mobile", e.target.value)}
+                onChange={(e) => set("mobile", e.target.value.replace(/\D/g, "").slice(0, 10))}
                 placeholder="10-digit mobile number"
                 className={inputCls(errors.mobile)}
               />
             </Field>
 
-            <fieldset className="sm:col-span-2" aria-describedby={errors.plotSize ? `${id("plotSize")}-error` : undefined}>
-              <legend className="eyebrow mb-3 text-ink/55">Preferred Plot Size</legend>
-              <div className="flex flex-wrap gap-2" id={id("plotSize")} tabIndex={-1}>
+            <fieldset className={compact ? "" : "sm:col-span-2"} aria-describedby={errors.plotSize ? `${id("plotSize")}-error` : undefined}>
+              <legend className="eyebrow mb-2.5 text-ink/55">Preferred Plot Size</legend>
+              <div className="flex flex-wrap gap-1.5 sm:gap-2" id={id("plotSize")} tabIndex={-1}>
                 {plotSizes.map((s) => {
                   const on = data.plotSize === s;
                   return (
                     <label
                       key={s}
-                      className={`cursor-pointer rounded-full border px-4 py-2.5 text-[13px] font-medium transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-forest/40 ${
+                      className={`cursor-pointer rounded-full border whitespace-nowrap transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-forest/40 ${
+                        compact ? "px-3 py-2 text-[12px] font-medium" : "px-3.5 py-2 text-[12.5px] font-medium"
+                      } ${
                         on
                           ? "bg-forest border-forest text-ivory"
                           : errors.plotSize
@@ -266,7 +276,7 @@ export function EnquiryForm({
                         onChange={() => set("plotSize", s)}
                         className="sr-only"
                       />
-                      {s}
+                      {shortLabel[s] ?? s}
                     </label>
                   );
                 })}
@@ -287,26 +297,28 @@ export function EnquiryForm({
               </AnimatePresence>
             </fieldset>
 
-            <div className="sm:col-span-2">
+            <div className={compact ? "" : "sm:col-span-2"}>
               <Field id={id("message")} label="Message" error={errors.message} optional>
                 <textarea
                   {...a11y("message")}
-                  rows={3}
+                  rows={compact ? 2 : 3}
                   value={data.message}
                   onChange={(e) => set("message", e.target.value)}
                   placeholder="Preferred time to call, site-visit date, questions about plots…"
-                  className={`${inputCls(errors.message)} h-auto resize-none py-3`}
+                  className={`${inputCls(errors.message)} h-auto resize-none py-2.5`}
                 />
               </Field>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-4 sm:col-span-2">
+            <div className={compact ? "space-y-3 pt-1" : "flex flex-wrap items-center justify-between gap-4 sm:col-span-2"}>
               <button
                 type="submit"
                 disabled={status === "sending"}
-                className="bg-forest text-ivory inline-flex min-w-[210px] items-center justify-center gap-3 rounded-full py-2 pr-2 pl-6 text-[14px] font-medium transition-opacity disabled:opacity-70"
+                className={`bg-forest text-ivory inline-flex items-center justify-between gap-3 rounded-full py-2 pr-2 pl-6 text-[14px] font-medium transition-opacity disabled:opacity-70 ${
+                  compact ? "w-full" : "min-w-[205px]"
+                }`}
               >
-                {status === "sending" ? "Sending…" : "Request a Call Back"}
+                <span>{status === "sending" ? "Sending…" : "Request a Call Back"}</span>
                 <span className="bg-ivory text-forest grid h-9 w-9 place-items-center rounded-full">
                   {status === "sending" ? (
                     <span className="border-forest/30 border-t-forest h-4 w-4 animate-spin rounded-full border-2" aria-hidden="true" />
@@ -317,15 +329,23 @@ export function EnquiryForm({
                   )}
                 </span>
               </button>
-              <p className="text-ink/60 text-[13.5px]">
-                Or call us directly:{" "}
+              <div className={`flex flex-wrap items-center gap-4 text-[13px] ${compact ? "justify-center" : ""}`}>
                 <a href={site.phoneHref} className="text-forest font-semibold whitespace-nowrap hover:underline">
-                  {site.phone}
+                  Call {site.phone}
                 </a>
-              </p>
+                <a
+                  href={whatsappLink(waMessage)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-ink/75 hover:text-forest inline-flex items-center gap-1.5 font-medium whitespace-nowrap transition-colors"
+                >
+                  <WhatsAppIcon size={15} />
+                  WhatsApp ↗
+                </a>
+              </div>
             </div>
 
-            <p className="text-stone -mt-3 text-[11.5px] sm:col-span-2">
+            <p className={`text-stone text-[11.5px] ${compact ? "text-center" : "-mt-3 sm:col-span-2"}`}>
               By submitting, you agree to be contacted by {site.developer} about {site.name}.
             </p>
 
