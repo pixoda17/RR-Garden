@@ -58,8 +58,20 @@ const inputCls = (err?: string) =>
  * success / failure states, and a call / WhatsApp fallback. Listens for the
  * `rr:plot-size` event so other sections can pre-select a size.
  */
-export function EnquiryForm({ idPrefix = "enq" }: { idPrefix?: string }) {
-  const [data, setData] = useState<Enquiry>(initial);
+export function EnquiryForm({
+  idPrefix = "enq",
+  initialSize,
+  initialNote,
+}: {
+  idPrefix?: string;
+  initialSize?: PlotSize;
+  initialNote?: string;
+}) {
+  const [data, setData] = useState<Enquiry>(() => ({
+    ...initial,
+    plotSize: initialSize && plotSizes.includes(initialSize) ? initialSize : "",
+    message: initialNote ?? "",
+  }));
   const [errors, setErrors] = useState<EnquiryErrors>({});
   const [touched, setTouched] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
@@ -89,6 +101,15 @@ export function EnquiryForm({ idPrefix = "enq" }: { idPrefix?: string }) {
     window.addEventListener("rr:plot-size", onSize);
     return () => window.removeEventListener("rr:plot-size", onSize);
   }, []);
+
+  useEffect(() => {
+    if (!initialSize && !initialNote) return;
+    setData((prev) => ({
+      ...prev,
+      plotSize: initialSize && plotSizes.includes(initialSize) ? initialSize : prev.plotSize,
+      message: initialNote ?? prev.message,
+    }));
+  }, [initialSize, initialNote]);
 
   const a11y = (k: keyof Enquiry) => ({
     id: id(k),

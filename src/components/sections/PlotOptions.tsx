@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { SitePlan, run, plots, plotArea, formatCents, metersToFeet, type PlotId } from "@/components/ui/SitePlan";
+import { openEnquiryModal } from "@/components/ui/EnquiryModal";
 import type { PlotSize } from "@/lib/enquiry";
 import { site, whatsappLink } from "@/lib/site";
 
@@ -130,7 +130,7 @@ export function PlotOptions() {
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={() => {
@@ -139,7 +139,7 @@ export function PlotOptions() {
                 if (combineMode && selected.length > 1) setSelected([selected[0]]);
               }}
               aria-pressed={combineMode}
-              className={`rounded-full border px-4 py-2 text-[12.5px] font-medium transition-colors ${
+              className={`shrink-0 rounded-full border px-4 py-2 text-[12.5px] font-medium transition-colors ${
                 combineMode
                   ? "bg-gold border-gold text-ink"
                   : "border-ink/20 text-ink hover:border-forest hover:text-forest"
@@ -154,7 +154,7 @@ export function PlotOptions() {
         </div>
 
         {/* Size Presets Bar */}
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
           {presets.map((p) => {
             const on = activePreset === p.key;
             return (
@@ -162,16 +162,16 @@ export function PlotOptions() {
                 key={p.key}
                 type="button"
                 onClick={() => applyPreset(p)}
-                className={`rounded-[16px] border p-4 text-left transition-colors ${
+                className={`rounded-[16px] border p-3.5 text-left transition-colors sm:p-4 ${
                   on
                     ? "bg-forest border-forest text-ivory"
                     : "bg-ivory/60 border-ink/10 text-ink hover:border-forest/40"
                 }`}
               >
-                <span className={`block text-[11px] font-medium tracking-[0.14em] uppercase ${on ? "text-gold" : "text-stone"}`}>
+                <span className={`block text-[10.5px] font-medium tracking-[0.14em] uppercase sm:text-[11px] ${on ? "text-gold" : "text-stone"}`}>
                   {p.sub}
                 </span>
-                <span className="font-display mt-1 block text-[20px] font-medium tracking-[-0.02em]">
+                <span className="font-display mt-1 block text-[17px] font-medium tracking-[-0.02em] sm:text-[20px]">
                   {p.label}
                 </span>
               </button>
@@ -180,9 +180,9 @@ export function PlotOptions() {
         </div>
 
         {/* Main Explorer: Interactive SVG Map + Selected Plot Inspector */}
-        <div className="mt-6 grid gap-6 lg:grid-cols-12">
+        <div className="mt-6 grid items-stretch gap-6 lg:grid-cols-12">
           {/* Interactive Site Plan */}
-          <div className="bg-ivory/70 border-ink/10 rounded-[22px] border p-4 sm:p-6 lg:col-span-8">
+          <div className="bg-ivory/70 border-ink/10 flex min-w-0 flex-col justify-between rounded-[22px] border p-4 sm:p-6 lg:col-span-8">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[12px]">
               <span className="text-ink/75 font-medium">
                 {hover
@@ -201,16 +201,32 @@ export function PlotOptions() {
               </div>
             </div>
 
-            <SitePlan
-              interactive
-              showAreas
-              highlight={selected}
-              hovered={hover}
-              onHover={setHover}
-              onSelect={handlePlotClick}
-              className="block h-auto w-full"
-              title="Interactive RR Garden site plan — click any plot from 01 to 11 to inspect dimensions"
-            />
+            {/* On phones the plan is wider than the screen and scrolls sideways —
+                say so, or visitors only ever see plots 01–06. */}
+            <p className="text-forest mb-2 flex items-center gap-1.5 text-[12px] font-medium sm:hidden">
+              Swipe to see all 11 plots
+              <svg width="14" height="10" viewBox="0 0 16 10" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <path d="M1 5h14M11 1l4 4-4 4" />
+              </svg>
+            </p>
+            <div className="relative">
+              <div className="overflow-x-auto pb-1 sm:overflow-visible sm:pb-0">
+                <SitePlan
+                  interactive
+                  showAreas
+                  highlight={selected}
+                  hovered={hover}
+                  onHover={setHover}
+                  onSelect={handlePlotClick}
+                  className="block h-auto w-full min-w-[540px] sm:min-w-0"
+                  title="Interactive RR Garden site plan — click any plot from 01 to 11 to inspect dimensions"
+                />
+              </div>
+              <span
+                aria-hidden="true"
+                className="from-ivory pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l to-transparent sm:hidden"
+              />
+            </div>
 
             <p className="text-stone mt-3 text-[11.5px]">
               Indicative layout redrawn from the JS Groups plan. Plot 12 (1.20 cents) is a narrow boundary strip and is not offered for sale.
@@ -218,18 +234,18 @@ export function PlotOptions() {
           </div>
 
           {/* Selected Plot Inspector */}
-          <div className="bg-forest text-ivory flex flex-col justify-between rounded-[22px] p-6 sm:p-7 lg:col-span-4">
+          <div className="bg-forest text-ivory flex min-w-0 flex-col justify-between rounded-[22px] p-5 sm:p-7 lg:col-span-4">
             <div>
-              <div className="border-ivory/15 flex items-start justify-between gap-3 border-b pb-4">
-                <div>
+              <div className="border-ivory/15 flex items-start justify-between gap-2 border-b pb-4">
+                <div className="min-w-0">
                   <p className="text-gold text-[11px] font-medium tracking-[0.16em] uppercase">
                     {selectedPlots.length > 1 ? `${selectedPlots.length} Plots Combined` : "Selected Parcel"}
                   </p>
-                  <h3 className="font-display mt-1 text-[28px] leading-tight font-medium tracking-[-0.025em]">
+                  <h3 className="font-display mt-1 text-[24px] leading-tight font-medium tracking-[-0.025em] xl:text-[28px]">
                     {selectionTitle}
                   </h3>
                 </div>
-                <span className="bg-ivory/15 text-ivory rounded-full px-3 py-1 text-[11px] font-medium">
+                <span className="bg-ivory/15 text-ivory shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium whitespace-nowrap">
                   Available (Indicative)
                 </span>
               </div>
@@ -269,141 +285,25 @@ export function PlotOptions() {
             </div>
 
             <div className="mt-7 space-y-2.5">
-              <Link
-                href="/#contact"
-                onClick={() => selectPlotSize(enquirySize, enquiryNote)}
-                className="bg-gold text-ink hover:bg-ivory flex w-full items-center justify-center rounded-full px-5 py-3.5 text-[13.5px] font-medium transition-colors"
+              <button
+                type="button"
+                onClick={() => {
+                  selectPlotSize(enquirySize, enquiryNote);
+                  openEnquiryModal({ size: enquirySize, note: enquiryNote });
+                }}
+                className="bg-gold text-ink hover:bg-ivory flex w-full cursor-pointer items-center justify-center rounded-full px-5 py-3.5 text-center text-[13.5px] font-medium transition-colors"
               >
                 Enquire for {selectionTitle}
-              </Link>
+              </button>
               <a
                 href={whatsappLink(`Hello ${site.developer}, I'd like price and availability details for ${selectionTitle} (${formatCents(totalCents)} Cents) at ${site.name}.`)}
                 target="_blank"
                 rel="noreferrer"
-                className="border-ivory/25 text-ivory hover:bg-ivory/10 flex w-full items-center justify-center rounded-full border px-5 py-3 text-[13px] font-medium transition-colors"
+                className="border-ivory/25 text-ivory hover:bg-ivory/10 flex w-full items-center justify-center rounded-full border px-5 py-3 text-center text-[13px] font-medium transition-colors"
               >
                 WhatsApp for {selectionTitle} ↗
               </a>
             </div>
-          </div>
-        </div>
-
-        {/* Complete 11-Plot Specifications: Cards on mobile, Table on md+ */}
-        <div className="mt-10">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-display text-[22px] font-medium tracking-[-0.02em]">
-              Plot-by-Plot Dimensions (01 – 11)
-            </h3>
-            <p className="text-stone text-[12.5px]">Tap any plot to highlight it on the layout plan</p>
-          </div>
-
-          {/* Mobile plot cards (no horizontal table scroll) */}
-          <div className="grid gap-2.5 md:hidden">
-            {plots.map((p) => {
-              const on = selected.includes(p.id);
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => handlePlotClick(p.id)}
-                  className={`flex w-full items-center justify-between gap-3 rounded-[16px] border p-4 text-left transition-colors ${
-                    on ? "bg-forest/[0.07] border-forest" : "bg-ivory/50 border-ink/12"
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className={`h-2 w-2 rounded-full ${on ? "bg-forest" : "bg-ink/20"}`} />
-                      <span className="font-display text-[17px] font-medium">Plot {pad(p.id)}</span>
-                      <span className="text-forest text-[13px] font-medium">· {formatCents(p.area)} Cents</span>
-                    </div>
-                    <p className="text-stone mt-1 text-[12px]">
-                      ~{p.sqft.toLocaleString("en-IN")} sq.ft · Frontage {p.frontageM.toFixed(2)}m ({metersToFeet(p.frontageM)}ft)
-                    </p>
-                    <p className="text-stone text-[11.5px]">
-                      Depth {p.depthLeftM.toFixed(2)}m / {p.depthRightM.toFixed(2)}m · Available (Indicative)
-                    </p>
-                  </div>
-                  <span
-                    className={`shrink-0 rounded-full px-3 py-1.5 text-[12px] font-medium ${
-                      on ? "bg-forest text-ivory" : "border-ink/20 text-ink border"
-                    }`}
-                  >
-                    {on ? "Selected" : "Select"}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Desktop / Tablet table */}
-          <div className="border-ink/12 hidden overflow-x-auto rounded-[18px] border md:block">
-            <table className="w-full min-w-[680px] border-collapse text-left text-[13.5px]">
-              <thead>
-                <tr className="bg-ivory/80 border-ink/10 text-stone border-b text-[11px] font-medium tracking-[0.12em] uppercase">
-                  <th className="px-4 py-3.5">Plot</th>
-                  <th className="px-4 py-3.5">Area (Cents)</th>
-                  <th className="px-4 py-3.5">Approx. Sq.Ft</th>
-                  <th className="px-4 py-3.5">Frontage (Road)</th>
-                  <th className="px-4 py-3.5">Depth (L / R)</th>
-                  <th className="px-4 py-3.5">Status</th>
-                  <th className="px-4 py-3.5 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-ink/10 divide-y">
-                {plots.map((p) => {
-                  const on = selected.includes(p.id);
-                  return (
-                    <tr
-                      key={p.id}
-                      onClick={() => handlePlotClick(p.id)}
-                      onMouseEnter={() => setHover(p.id)}
-                      onMouseLeave={() => setHover(null)}
-                      className={`cursor-pointer transition-colors ${
-                        on ? "bg-forest/[0.06]" : "hover:bg-ivory/60"
-                      }`}
-                    >
-                      <td className="px-4 py-3 font-medium">
-                        <span className="inline-flex items-center gap-2">
-                          <span
-                            className={`h-2 w-2 rounded-full ${on ? "bg-forest" : "bg-ink/20"}`}
-                          />
-                          Plot {pad(p.id)}
-                        </span>
-                      </td>
-                      <td className="text-forest px-4 py-3 font-medium">{formatCents(p.area)} Cents</td>
-                      <td className="px-4 py-3">{p.sqft.toLocaleString("en-IN")} sq.ft</td>
-                      <td className="px-4 py-3">
-                        {p.frontageM.toFixed(2)} m <span className="text-stone">({metersToFeet(p.frontageM)} ft)</span>
-                      </td>
-                      <td className="px-4 py-3">
-                        {p.depthLeftM.toFixed(2)} m / {p.depthRightM.toFixed(2)} m
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className="bg-forest/10 text-forest rounded-full px-2.5 py-0.5 text-[11.5px] font-medium">
-                          Available (Indicative)
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handlePlotClick(p.id);
-                          }}
-                          className={`rounded-full px-3 py-1 text-[12px] font-medium transition-colors ${
-                            on
-                              ? "bg-forest text-ivory"
-                              : "border-ink/20 text-ink hover:border-forest hover:text-forest border"
-                          }`}
-                        >
-                          {on ? "Selected" : "Select"}
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
           </div>
         </div>
       </div>

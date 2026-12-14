@@ -5,7 +5,7 @@ export const site = {
   developer: "JS Groups",
   tagline: "Your dream home deserves better land.",
   description:
-    "RR Garden by JS Groups — an exclusive residential plot development featuring just 10 plots on Mangalam Road, Tiruppur.",
+    "RR Garden by JS Groups — an exclusive residential plot development featuring just 11 plots on Mangalam Road, Tiruppur.",
   url: "https://example.com", // TODO: replace with the live domain
   year: 2026,
 
@@ -31,7 +31,7 @@ export const site = {
 
   // Project facts
   project: {
-    plots: 10,
+    plots: 11,
     sizeRange: "6.5 – 8.3 Cents",
     minCents: 6.5,
     maxCents: 8.3,

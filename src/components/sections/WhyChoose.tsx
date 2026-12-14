@@ -7,7 +7,7 @@ import { site } from "@/lib/site";
 type Reason = { title: string; body: string; icon: "limited" | "flex" | "space" | "calm" | "trust" };
 
 const reasons: Reason[] = [
-  { title: "Limited Development", body: "Just 10 residential plots in the entire layout.", icon: "limited" },
+  { title: "Limited Development", body: "Just 11 residential plots in the entire layout.", icon: "limited" },
   { title: "Flexible Plot Selection", body: "Choose individual plots or enquire about combining adjoining plots.", icon: "flex" },
   { title: "Space for Your Vision", body: "Plot sizes that give you more possibilities for your dream home.", icon: "space" },
   { title: "Peaceful Residential Setting", body: "A smaller layout with a single internal road.", icon: "calm" },
@@ -114,7 +114,7 @@ export function WhyChoose() {
                     aria-hidden="true"
                     className="font-display text-ivory/[0.08] pointer-events-none absolute -right-4 -bottom-10 text-[220px] leading-none font-semibold tracking-[-0.06em]"
                   >
-                    10
+                    11
                   </span>
                 )}
                 <div className="flex items-start justify-between">

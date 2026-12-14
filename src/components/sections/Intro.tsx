@@ -11,7 +11,7 @@ const title = ["Not Just a Plot.", "A Place to Build", "Your Dream."];
 
 /** Floating fact cards — each with its own view of the site plan. */
 const facts = [
-  { k: "10", v: "Exclusive plots", note: "The entire layout", plan: plots.map((p) => p.id), left: "40%", top: "0%", rotate: 6, speed: 0.6, z: 1 },
+  { k: "11", v: "Exclusive plots", note: "The entire layout", plan: plots.map((p) => p.id), left: "40%", top: "0%", rotate: 6, speed: 0.6, z: 1 },
   { k: "1", v: "Internal road", note: "Simple, organised, private", plan: [], road: true, left: "4%", top: "17%", rotate: -5, speed: 1.1, z: 4 },
   { k: "6.5 – 8.3", v: "Cents per plot", note: "Individual plot sizes", plan: [1], left: "68%", top: "22%", rotate: 8, speed: 0.4, z: 2 },
   { k: "15 – 30", v: "Cents combined", note: "Subject to adjoining availability", plan: run(6, 3), left: "32%", top: "46%", rotate: -7, speed: 1.35, z: 5 },

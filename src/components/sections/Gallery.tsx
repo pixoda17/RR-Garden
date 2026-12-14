@@ -1,31 +1,43 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { gallery } from "@/lib/gallery";
 import { Lightbox } from "@/components/ui/Lightbox";
+import { openEnquiryModal } from "@/components/ui/EnquiryModal";
 import { site, whatsappLink } from "@/lib/site";
 
+type Tab = "all" | "photos" | "layout";
+
+const tabs: { key: Tab; label: string }[] = [
+  { key: "all", label: "All Media" },
+  { key: "photos", label: "Site Photos" },
+  { key: "layout", label: "Layout Plan" },
+];
+
 /**
- * SECTION — Site Views & Layout Plan Gallery.
- * Showcases the real site photography and the official Panchayat Road layout
- * drawing in a clean, structured plot-sales grid with full-screen lightbox zoom.
+ * SECTION — Photo-First Site Gallery.
+ * Clean filterable gallery grid with full-screen lightbox zoom for all site
+ * photography and the measured Panchayat Road layout drawing.
  */
 export function Gallery() {
   const root = useRef<HTMLElement>(null);
+  const [tab, setTab] = useState<Tab>("all");
   const [open, setOpen] = useState<number | null>(null);
 
   const realMedia = useMemo(() => gallery.filter((g) => Boolean(g.src)), []);
-  const photos = useMemo(
-    () => realMedia.map((g) => ({ src: g.src!, alt: g.alt ?? g.caption, caption: g.caption })),
-    [realMedia],
-  );
 
-  const aerial = realMedia[0];
-  const sunset = realMedia[1];
-  const layoutPlan = realMedia[2];
+  const filtered = useMemo(() => {
+    if (tab === "photos") return realMedia.filter((g) => g.kind !== "layout");
+    if (tab === "layout") return realMedia.filter((g) => g.kind === "layout");
+    return realMedia;
+  }, [realMedia, tab]);
+
+  const photos = useMemo(
+    () => filtered.map((g) => ({ src: g.src!, alt: g.alt ?? g.caption, caption: g.caption })),
+    [filtered],
+  );
 
   useGSAP(
     () => {
@@ -33,30 +45,27 @@ export function Gallery() {
       const q = gsap.utils.selector(root);
       gsap.from(q("[data-g-line]"), {
         yPercent: 105,
-        duration: 1.0,
-        stagger: 0.06,
-        scrollTrigger: { trigger: root.current, start: "top 75%" },
-      });
-      gsap.from(q("[data-g-card]"), {
-        y: 28,
-        autoAlpha: 0,
         duration: 0.9,
-        stagger: 0.08,
-        ease: "expo.out",
-        scrollTrigger: { trigger: root.current, start: "top 68%" },
+        stagger: 0.06,
+        scrollTrigger: { trigger: root.current, start: "top 80%" },
       });
     },
     { scope: root },
   );
 
   return (
-    <section ref={root} id="gallery" aria-labelledby="gallery-title" className="bg-night text-ivory py-20 md:py-28">
+    <section
+      ref={root}
+      id="gallery"
+      aria-labelledby="gallery-title"
+      className="bg-paper text-ink border-ink/10 border-y py-14 md:py-20"
+    >
       <div className="px-gutter">
-        {/* Header */}
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        {/* Header + Filter Tabs */}
+        <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div>
-            <p className="eyebrow text-gold mb-4">Site Views & Layout</p>
-            <h2 id="gallery-title" className="display text-[clamp(38px,5vw,76px)] leading-[0.95]">
+            <p className="eyebrow text-forest mb-2.5">Gallery</p>
+            <h2 id="gallery-title" className="display text-[clamp(32px,4vw,56px)] leading-[0.96]">
               {["Take a Closer Look", "at RR Garden."].map((l) => (
                 <span key={l} className="line-mask">
                   <span data-g-line>{l}</span>
@@ -64,204 +73,112 @@ export function Gallery() {
               ))}
             </h2>
           </div>
-          <p className="text-ivory/65 max-w-[420px] text-[14.5px] leading-relaxed">
-            Inspect the site from above, see the internal road at golden hour, or open the full-size Panchayat Road layout plan.
-          </p>
+
+          <div role="tablist" aria-label="Filter gallery" className="flex flex-wrap gap-2">
+            {tabs.map((t) => {
+              const active = tab === t.key;
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setTab(t.key)}
+                  className={`rounded-full px-4 py-2 text-[13px] font-medium transition-colors ${
+                    active
+                      ? "bg-forest text-ivory"
+                      : "bg-ivory text-ink/75 hover:text-ink"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* 3-Asset Plot-Sales Grid */}
-        <div className="mt-10 grid gap-5 lg:grid-cols-12">
-          {/* Featured Aerial Photo */}
-          {aerial && (
-            <button
-              type="button"
-              data-g-card
-              onClick={() => setOpen(0)}
-              aria-label={`Open full-size image: ${aerial.caption}`}
-              className="border-ivory/12 group relative aspect-[16/10] cursor-zoom-in overflow-hidden rounded-[22px] border text-left lg:col-span-7 lg:aspect-auto lg:min-h-[400px]"
-            >
-              <Image
-                src={aerial.src!}
-                alt={aerial.alt ?? aerial.caption}
-                fill
-                sizes="(min-width: 1024px) 58vw, 100vw"
-                style={{ objectPosition: aerial.position }}
-                className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-              <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4">
-                <div>
-                  <span className="bg-gold text-ink inline-block rounded-full px-2.5 py-0.5 text-[10.5px] font-medium tracking-[0.12em] uppercase">
-                    Aerial View
-                  </span>
-                  <p className="font-display mt-2 text-[22px] font-medium tracking-[-0.02em] text-white">
-                    {aerial.caption}
-                  </p>
-                  <p className="text-ivory/70 mt-0.5 text-[12.5px]">
-                    Marked plots in a single row along Panchayat Road
-                  </p>
-                </div>
-                <span className="bg-ivory/15 text-ivory group-hover:bg-gold group-hover:text-ink shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-medium backdrop-blur-md transition-colors">
-                  Zoom ↗
-                </span>
-              </div>
-            </button>
-          )}
+        {/* Compact Photo-First Gallery Grid */}
+        <div
+          className={`mt-8 grid gap-4 ${
+            filtered.length === 1
+              ? "max-w-[680px]"
+              : filtered.length === 2
+                ? "sm:grid-cols-2"
+                : "sm:grid-cols-2 lg:grid-cols-3"
+          }`}
+        >
+          {filtered.map((item, idx) => {
+            const isLayout = item.fit === "contain";
 
-          {/* Sunset Road Photo */}
-          {sunset && (
-            <button
-              type="button"
-              data-g-card
-              onClick={() => setOpen(1)}
-              aria-label={`Open full-size image: ${sunset.caption}`}
-              className="border-ivory/12 group relative aspect-[16/10] cursor-zoom-in overflow-hidden rounded-[22px] border text-left lg:col-span-5 lg:aspect-auto lg:min-h-[400px]"
-            >
-              <Image
-                src={sunset.src!}
-                alt={sunset.alt ?? sunset.caption}
-                fill
-                sizes="(min-width: 1024px) 42vw, 100vw"
-                className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-              <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4">
-                <div>
-                  <span className="bg-ivory/15 text-ivory inline-block rounded-full px-2.5 py-0.5 text-[10.5px] font-medium tracking-[0.12em] uppercase backdrop-blur-md">
-                    Road & Surroundings
-                  </span>
-                  <p className="font-display mt-2 text-[22px] font-medium tracking-[-0.02em] text-white">
-                    {sunset.caption}
-                  </p>
-                  <p className="text-ivory/70 mt-0.5 text-[12.5px]">
-                    Paved internal access, street lighting & greenery
-                  </p>
-                </div>
-                <span className="bg-ivory/15 text-ivory group-hover:bg-gold group-hover:text-ink shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-medium backdrop-blur-md transition-colors">
-                  Zoom ↗
-                </span>
-              </div>
-            </button>
-          )}
-
-          {/* Official Layout Plan Card */}
-          {layoutPlan && (
-            <div
-              data-g-card
-              className="bg-forest-deep border-ivory/12 grid items-center gap-6 rounded-[22px] border p-5 sm:p-7 lg:col-span-12 lg:grid-cols-12"
-            >
+            return (
               <button
+                key={item.src}
                 type="button"
-                onClick={() => setOpen(2)}
-                aria-label={`Open full-size image: ${layoutPlan.caption}`}
-                className="group relative aspect-[16/9] cursor-zoom-in overflow-hidden rounded-[16px] bg-white lg:col-span-7 lg:aspect-[16/8]"
+                onClick={() => setOpen(idx)}
+                aria-label={`Open full-size image: ${item.caption}`}
+                className={`group border-ink/12 relative aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded-[18px] border text-left ${
+                  isLayout ? "bg-ivory/50" : "bg-night"
+                }`}
               >
                 <Image
-                  src={layoutPlan.src!}
-                  alt={layoutPlan.alt ?? layoutPlan.caption}
+                  src={item.src!}
+                  alt={item.alt ?? item.caption}
                   fill
-                  sizes="(min-width: 1024px) 58vw, 100vw"
-                  className="object-contain p-3 transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                  sizes={filtered.length === 1 ? "(min-width: 768px) 680px, 100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
+                  style={{ objectPosition: item.position }}
+                  className={`${
+                    isLayout ? "object-contain p-3 sm:p-4" : "object-cover"
+                  } transition-transform duration-700 ease-out group-hover:scale-[1.03]`}
                 />
-                <span className="bg-night/80 text-ivory group-hover:bg-gold group-hover:text-ink absolute right-3 bottom-3 rounded-full px-3 py-1 text-[11.5px] font-medium transition-colors">
-                  Click to Enlarge
-                </span>
+
+                {/* Gradient & Caption */}
+                <div
+                  className={`pointer-events-none absolute inset-0 ${
+                    isLayout
+                      ? "bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-90"
+                      : "bg-gradient-to-t from-black/70 via-black/10 to-transparent"
+                  }`}
+                />
+                <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="bg-paper/90 text-ink inline-block rounded-full px-2.5 py-0.5 text-[10px] font-medium tracking-[0.12em] uppercase">
+                      {isLayout ? "Measured Layout" : item.kind === "aerial" ? "Aerial View" : "Site Photo"}
+                    </span>
+                    <p className="font-display mt-1 truncate text-[17px] font-medium tracking-[-0.02em] text-white sm:text-[18px]">
+                      {item.caption}
+                    </p>
+                  </div>
+                  <span className="bg-paper/95 text-ink group-hover:bg-gold shrink-0 rounded-full px-3 py-1 text-[11.5px] font-medium shadow-sm transition-colors">
+                    View ↗
+                  </span>
+                </div>
               </button>
-
-              <div className="lg:col-span-5 lg:pl-2">
-                <p className="eyebrow text-gold">Measured Drawing</p>
-                <h3 className="font-display mt-2 text-[28px] leading-tight font-medium tracking-[-0.025em]">
-                  Panchayat Road Layout Plan
-                </h3>
-                <p className="text-ivory/70 mt-3 text-[14.5px] leading-relaxed">
-                  View the complete layout drawing with individual plot boundaries, road frontage, and exact area in cents (6.50 to 8.30 cents per plot).
-                </p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setOpen(2)}
-                    className="bg-gold text-ink hover:bg-ivory rounded-full px-5 py-2.5 text-[13px] font-medium transition-colors"
-                  >
-                    Open Full-Size Plan
-                  </button>
-                  <a
-                    href={whatsappLink(`Hello ${site.developer}, please share the high-resolution layout plan for ${site.name}.`)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="border-ivory/25 text-ivory hover:bg-ivory/10 rounded-full border px-5 py-2.5 text-[13px] font-medium transition-colors"
-                  >
-                    Get Plan on WhatsApp ↗
-                  </a>
-                </div>
-              </div>
-            </div>
-          )}
+            );
+          })}
         </div>
 
-        {/* Site Walkthrough Videos (9:16 portrait / reel format) */}
-        <div className="mt-14">
-          <div className="mx-auto mb-8 max-w-[640px] text-center">
-            <p className="eyebrow text-gold">Site Videos</p>
-            <h3 className="font-display mt-1.5 text-[28px] font-medium tracking-[-0.02em] sm:text-[34px]">
-              On-Site Walkthroughs
-            </h3>
-            <p className="text-ivory/65 mt-1.5 text-[14px]">
-              Real vertical site footage from {site.name}, {site.address}
-            </p>
-          </div>
-
-          <div className="mx-auto grid max-w-[740px] gap-6 sm:grid-cols-2">
-            {[
-              {
-                src: "/videos/rr-site-video-1.mp4",
-                poster: "/images/rr-aerial.webp",
-                title: "Site Walkthrough — Part 1",
-                subtitle: "Access road & plot frontage view",
-              },
-              {
-                src: "/videos/rr-site-video-2.mp4",
-                poster: "/images/rr-hero.webp",
-                title: "Site Walkthrough — Part 2",
-                subtitle: "Layout surroundings & site overview",
-              },
-            ].map((vid) => (
-              <div
-                key={vid.src}
-                data-g-card
-                className="bg-forest-deep border-ivory/12 mx-auto w-full max-w-[300px] overflow-hidden rounded-[24px] border p-3 sm:max-w-[340px] sm:p-3.5"
-              >
-                <div className="relative aspect-[9/16] max-h-[70vh] w-full overflow-hidden rounded-[16px] bg-black sm:max-h-none">
-                  <video
-                    src={vid.src}
-                    poster={vid.poster}
-                    controls
-                    playsInline
-                    preload="metadata"
-                    className="h-full w-full object-contain"
-                  />
-                </div>
-                <div className="mt-3.5 px-1 text-center">
-                  <p className="font-display text-[19px] font-medium tracking-[-0.02em] text-white">
-                    {vid.title}
-                  </p>
-                  <p className="text-ivory/65 mt-0.5 text-[13px]">{vid.subtitle}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Bottom CTA Strip */}
-        <div className="border-ivory/12 mt-10 flex flex-col items-start justify-between gap-4 border-t pt-8 sm:flex-row sm:items-center">
-          <p className="text-ivory/60 text-[13.5px]">
-            Want to walk the plots in person? Schedule a guided site visit on Mangalam Road.
+        {/* Bottom Action Strip */}
+        <div className="border-ink/10 mt-10 flex flex-col items-start justify-between gap-4 border-t pt-7 sm:flex-row sm:items-center">
+          <p className="text-stone text-[13.5px]">
+            Tap any image to inspect full-screen in the gallery viewer.
           </p>
-          <Link
-            href="/#contact"
-            className="bg-ivory text-forest hover:bg-gold hover:text-ink inline-flex shrink-0 items-center gap-2.5 rounded-full px-5 py-2.5 text-[13.5px] font-medium transition-colors"
-          >
-            Experience RR Garden in Person →
-          </Link>
+          <div className="flex flex-wrap gap-2.5">
+            <a
+              href={whatsappLink(`Hello ${site.developer}, please share the layout plan and site photos for ${site.name}.`)}
+              target="_blank"
+              rel="noreferrer"
+              className="border-ink/20 text-ink hover:border-forest hover:text-forest rounded-full border px-4 py-2.5 text-[13px] font-medium transition-colors"
+            >
+              Get Plan on WhatsApp ↗
+            </a>
+            <button
+              type="button"
+              onClick={() => openEnquiryModal()}
+              className="bg-forest text-ivory hover:bg-forest-deep cursor-pointer rounded-full px-5 py-2.5 text-[13px] font-medium transition-colors"
+            >
+              Book a Site Visit →
+            </button>
+          </div>
         </div>
       </div>
 

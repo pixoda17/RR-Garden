@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { site } from "@/lib/site";
 import { Logo } from "@/components/ui/Logo";
+import { openEnquiryModal } from "@/components/ui/EnquiryModal";
 
 /**
  * Transparent over the hero (dark text on the pale sky), turns into a frosted ivory bar
@@ -28,9 +29,10 @@ export function Nav() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
 
-    // Scroll-spy for the active pill
-    const ids = site.nav.map((n) => n.href.replace("/#", ""));
-    const els = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    // Scroll-spy for the active pill. Watch every homepage section, not only
+    // the ones in the menu: when the hero or the videos are in view, no menu
+    // item matches, so the pill clears instead of staying on the last one.
+    const els = Array.from(document.querySelectorAll<HTMLElement>("main section[id]"));
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => e.isIntersecting && setActive(`/#${e.target.id}`));
@@ -94,14 +96,15 @@ export function Nav() {
           </ul>
 
           <div className="flex items-center gap-2">
-            <Link
-              href="/#contact"
-              className={`hidden rounded-full px-5 py-2.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-300 sm:inline-flex ${
+            <button
+              type="button"
+              onClick={() => openEnquiryModal()}
+              className={`hidden cursor-pointer rounded-full px-5 py-2.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-300 sm:inline-flex ${
                 light ? "bg-paper text-forest hover:bg-ivory" : "bg-forest text-ivory hover:bg-forest-deep"
               }`}
             >
               Book a Site Visit
-            </Link>
+            </button>
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
@@ -159,13 +162,16 @@ export function Nav() {
                 </a>
                 <p>{site.address}</p>
               </div>
-              <Link
-                href="/#contact"
-                onClick={() => setOpen(false)}
-                className="bg-forest text-ivory rounded-full px-5 py-3 font-medium whitespace-nowrap"
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  openEnquiryModal();
+                }}
+                className="bg-forest text-ivory cursor-pointer rounded-full px-5 py-3 font-medium whitespace-nowrap"
               >
                 Book a Site Visit
-              </Link>
+              </button>
             </div>
           </motion.div>
         )}

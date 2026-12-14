@@ -18,9 +18,9 @@ type Highlight = {
 
 const highlights: Highlight[] = [
   {
-    a: "Only 10",
+    a: "Only 11",
     b: "Exclusive Plots",
-    body: "A carefully limited development with just 10 plots, offering a more exclusive residential setting.",
+    body: "A carefully limited development with just 11 plots, offering a more exclusive residential setting.",
     visual: { plan: plots.map((p) => p.id) },
   },
   {

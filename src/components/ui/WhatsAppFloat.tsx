@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { site, siteVisitMessage, whatsappLink } from "@/lib/site";
 import { WhatsAppIcon } from "@/components/ui/EnquiryForm";
+import { openEnquiryModal } from "@/components/ui/EnquiryModal";
 
 /**
  * Site-wide conversion shortcut:
@@ -92,12 +92,13 @@ export function WhatsAppFloat() {
                 <WhatsAppIcon size={15} />
                 WhatsApp
               </a>
-              <Link
-                href="/#contact"
-                className="bg-gold text-ink flex items-center justify-center rounded-full py-2.5"
+              <button
+                type="button"
+                onClick={() => openEnquiryModal()}
+                className="bg-gold text-ink flex cursor-pointer items-center justify-center rounded-full py-2.5"
               >
                 Book Visit
-              </Link>
+              </button>
             </div>
           </motion.div>
         )}

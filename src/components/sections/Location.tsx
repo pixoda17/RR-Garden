@@ -62,8 +62,8 @@ export function Location() {
   );
 
   return (
-    <section ref={root} id="location" aria-labelledby="location-title" className="bg-ivory py-24 md:py-32">
-      <div className="px-gutter grid gap-12 lg:grid-cols-12 lg:gap-10">
+    <section ref={root} id="location" aria-labelledby="location-title" className="bg-ivory py-20 md:py-28">
+      <div className="px-gutter grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-5">
           <p data-loc-item className="eyebrow text-forest mb-6">
             Location
@@ -118,9 +118,9 @@ export function Location() {
           </a>
         </div>
 
-        <div className="lg:col-span-7 lg:pl-[3vw]">
-          <div data-loc-map className="lg:sticky lg:top-[calc(var(--nav-h)+24px)]">
-            <SiteMap className="aspect-[4/5] sm:aspect-[4/3] lg:aspect-[5/6]" />
+        <div className="lg:col-span-7">
+          <div data-loc-map>
+            <SiteMap className="aspect-[4/3] w-full sm:aspect-[16/11] lg:aspect-[5/4]" />
           </div>
         </div>
       </div>

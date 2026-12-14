@@ -5,6 +5,7 @@ import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsAppFloat } from "@/components/ui/WhatsAppFloat";
+import { EnquiryModal } from "@/components/ui/EnquiryModal";
 import { site } from "@/lib/site";
 
 const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
@@ -18,7 +19,7 @@ const display = Inter_Tight({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} by ${site.developer} — 10 Exclusive Residential Plots, Mangalam Road, Tiruppur`,
+    default: `${site.name} by ${site.developer} — ${site.project.plots} Exclusive Residential Plots, Mangalam Road, Tiruppur`,
     template: `%s — ${site.name} by ${site.developer}`,
   },
   description: site.description,
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
           <Footer />
           <WhatsAppFloat />
+          <EnquiryModal />
         </SmoothScroll>
       </body>
     </html>

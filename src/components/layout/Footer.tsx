@@ -6,6 +6,7 @@ import type Lenis from "lenis";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { site } from "@/lib/site";
 import { Logo } from "@/components/ui/Logo";
+import { openEnquiryModal } from "@/components/ui/EnquiryModal";
 
 /**
  * Footer (site-wide). Content drifts up into place as the footer enters and
@@ -95,12 +96,13 @@ export function Footer() {
             <p className="eyebrow text-ivory/40 mb-5">Developer</p>
             <p className="font-display text-[20px] font-semibold tracking-[0.04em] uppercase">{site.developer}</p>
             <p className="text-ivory/55 mt-1 text-[14px]">Building Trust Since 1992.</p>
-            <Link
-              href="/#contact"
-              className="bg-gold text-ink mt-6 inline-flex rounded-full px-5 py-2.5 text-[13px] font-medium"
+            <button
+              type="button"
+              onClick={() => openEnquiryModal()}
+              className="bg-gold text-ink mt-6 inline-flex cursor-pointer rounded-full px-5 py-2.5 text-[13px] font-medium"
             >
               Book a Site Visit
-            </Link>
+            </button>
           </div>
         </div>
 

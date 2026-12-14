@@ -27,7 +27,10 @@ export function SiteMap({ className = "" }: { className?: string }) {
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 
   return (
-    <div ref={box} className={`bg-sand relative overflow-hidden rounded-[24px] ${className}`}>
+    <div
+      ref={box}
+      className={`bg-sand border-ink/12 relative overflow-hidden rounded-[22px] border shadow-[0_24px_55px_-28px_rgba(17,17,16,0.22)] ${className}`}
+    >
       {near ? (
         <iframe
           title={`Map showing ${label}`}
