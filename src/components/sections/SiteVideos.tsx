@@ -54,7 +54,8 @@ export function SiteVideos() {
   const [dragDeg, setDragDeg] = useState(0);
   const [spreadX, setSpreadX] = useState(245);
   const [dragging, setDragging] = useState(false);
-  const dragStart = useRef<number | null>(null);
+  const dragStart = useRef<{ x: number; y: number } | null>(null);
+  const swipeMoved = useRef(false);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
 
   useEffect(() => {
@@ -85,22 +86,58 @@ export function SiteVideos() {
     rotateBy(diff > videos.length / 2 ? diff - videos.length : diff);
   };
 
+  // Touch swipe handlers (works even when swiping directly on the center video)
+  const onTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest("button")) return;
+    const t = e.touches[0];
+    dragStart.current = { x: t.clientX, y: t.clientY };
+    swipeMoved.current = false;
+  };
+
+  const onTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!dragStart.current) return;
+    const t = e.touches[0];
+    const dx = t.clientX - dragStart.current.x;
+    const dy = t.clientY - dragStart.current.y;
+    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+      swipeMoved.current = true;
+      setDragging(true);
+      setDragDeg(-dx * 0.35);
+    }
+  };
+
+  const onTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!dragStart.current) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - dragStart.current.x;
+    dragStart.current = null;
+    setDragging(false);
+    setDragDeg(0);
+    if (swipeMoved.current) {
+      if (dx < -35) rotateBy(1);
+      else if (dx > 35) rotateBy(-1);
+    }
+    swipeMoved.current = false;
+  };
+
+  // Mouse drag handlers for desktop
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "touch") return;
     if ((e.target as HTMLElement).closest("video, button")) return;
-    dragStart.current = e.clientX;
+    dragStart.current = { x: e.clientX, y: e.clientY };
     setDragging(true);
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (dragStart.current === null) return;
-    const dx = e.clientX - dragStart.current;
+    if (e.pointerType === "touch" || !dragStart.current) return;
+    const dx = e.clientX - dragStart.current.x;
     setDragDeg(-dx * 0.35);
   };
 
   const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (dragStart.current === null) return;
-    const dx = e.clientX - dragStart.current;
+    if (e.pointerType === "touch" || !dragStart.current) return;
+    const dx = e.clientX - dragStart.current.x;
     dragStart.current = null;
     setDragging(false);
     setDragDeg(0);
@@ -130,6 +167,10 @@ export function SiteVideos() {
 
         {/* 360° Orbital Carousel Stage */}
         <div
+          onTouchStart={onTouchStart}
+          onTouchMove={onTouchMove}
+          onTouchEnd={onTouchEnd}
+          onTouchCancel={onTouchEnd}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -201,17 +242,18 @@ export function SiteVideos() {
             <p className="text-stone mt-0.5 text-[13.5px]">{videos[activeIndex].subtitle}</p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-2.5">
+          <div className="flex items-center justify-center gap-1.5 sm:gap-2.5">
             <button
               type="button"
               onClick={() => rotateBy(-1)}
               aria-label="Rotate 360 carousel left"
-              className="border-ink/20 text-ink hover:border-forest hover:text-forest rounded-full border px-4 py-2 text-[12.5px] font-medium transition-colors"
+              className="border-ink/20 text-ink hover:border-forest hover:text-forest rounded-full border px-3 py-1.5 text-[12px] font-medium transition-colors sm:px-4 sm:py-2 sm:text-[12.5px]"
             >
-              ← Rotate Left
+              <span className="sm:hidden">←</span>
+              <span className="hidden sm:inline">← Rotate Left</span>
             </button>
 
-            <div className="flex items-center gap-1.5 px-2">
+            <div className="flex items-center gap-1 px-1 sm:gap-1.5 sm:px-2">
               {videos.map((vid, idx) => {
                 const on = idx === activeIndex;
                 return (
@@ -220,7 +262,7 @@ export function SiteVideos() {
                     type="button"
                     onClick={() => goTo(idx)}
                     aria-label={`Show ${vid.title}`}
-                    className={`rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors ${
+                    className={`rounded-full px-2.5 py-1.5 text-[12px] font-medium transition-colors sm:px-3 ${
                       on ? "bg-forest text-ivory" : "bg-ivory text-ink/70 hover:text-ink"
                     }`}
                   >
@@ -234,9 +276,10 @@ export function SiteVideos() {
               type="button"
               onClick={() => rotateBy(1)}
               aria-label="Rotate 360 carousel right"
-              className="border-ink/20 text-ink hover:border-forest hover:text-forest rounded-full border px-4 py-2 text-[12.5px] font-medium transition-colors"
+              className="border-ink/20 text-ink hover:border-forest hover:text-forest rounded-full border px-3 py-1.5 text-[12px] font-medium transition-colors sm:px-4 sm:py-2 sm:text-[12.5px]"
             >
-              Rotate Right →
+              <span className="sm:hidden">→</span>
+              <span className="hidden sm:inline">Rotate Right →</span>
             </button>
           </div>
         </div>
